@@ -1,6 +1,7 @@
+
 [project]
 name = "hospital-management-system"
 version = "1.0.0"
 
 [tool.vercel]
-entrypoint = "run:app"
+entrypoint = "run.py"
