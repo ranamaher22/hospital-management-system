@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import table, filters with context %}
+{% block content %}
+{% if subtitle or actions %}<div class="pagehead"><div>{% if subtitle %}<p class="sub">{{ subtitle }}</p>{% endif %}</div><div class="actions">{{ actions }}</div></div>{% endif %}
+{% if filter_fields %}{{ filters(filter_fields, request.args) }}{% endif %}
+{% if before %}{{ before }}{% endif %}
+{{ table(cols, rows, pager, empty or 'No records found.') }}
+{% if after %}{{ after }}{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'portal_base.html' if portal else 'base.html' %}
+{% block content %}
+<div class="pagehead"><div></div><div class="actions"><form method="post" action="{{ url_for('notifications_read') }}">{{ csrf() }}<button class="btn">Mark all as read</button></form></div></div>
+<div class="card">{% for n in rows %}
+  <a class="notice {{ '' if n.read else 'unread' }}" href="{{ url_for('notification_go', nid=n.id) }}"><span>{{ n.message }}</span><small>{{ n.created_at|dt }}</small></a>
+{% else %}<p class="empty">No notifications yet.</p>{% endfor %}</div>
+{% endblock %}

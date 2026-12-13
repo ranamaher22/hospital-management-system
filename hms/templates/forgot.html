@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Forgot password</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="plain"><div class="loginbox card"><h2>Forgot password</h2><p class="sub">Enter your email. The administrator will be notified and will give you a new temporary password.</p>
+<form method="post">{{ csrf() }}<div class="field"><label>Email</label><input type="email" name="email" required></div><button class="btn primary block">Send request</button></form>
+<p><a href="{{ url_for('auth.login') }}">Back to login</a></p></div></body></html>

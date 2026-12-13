@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card formcard"><p class="sub">Role: <b>{{ ROLES[u.role] }}</b>. "Role default" keeps the normal access of the role. Choose another level to give this user more or less access than the role.</p>
+<form method="post">{{ csrf() }}<div class="tablewrap"><table><thead><tr><th>Module</th><th>Role default</th><th>Access for this user</th></tr></thead><tbody>
+{% for m in mods %}{% set cur = over.get(m, 'default') %}<tr><td>{{ MODS[m] }}</td><td>{{ {'': 'No access', 'r': 'Read only', 'w': 'Read & write'}[base.get(m, '')] }}</td>
+<td><select name="m_{{ m }}"><option value="default" {{ 'selected' if cur == 'default' }}>Role default</option><option value="none" {{ 'selected' if cur == 'none' }}>No access</option><option value="r" {{ 'selected' if cur == 'r' }}>Read only</option><option value="w" {{ 'selected' if cur == 'w' }}>Read & write</option></select></td></tr>{% endfor %}
+</tbody></table></div><div class="formactions" style="margin-top:14px"><button class="btn primary">Save permissions</button><a class="btn ghost" href="{{ url_for('admin.users') }}">Cancel</a></div></form></div>
+{% endblock %}

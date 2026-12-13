@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="pagehead"><h2>{{ month_name }} {{ y }}</h2><div class="actions"><a class="btn" href="{{ url_for('appt.calendar', month=prev) }}">‹ Previous</a><a class="btn" href="{{ url_for('appt.calendar') }}">Today</a><a class="btn" href="{{ url_for('appt.calendar', month=nxt) }}">Next ›</a></div></div>
+<div class="cal">{% for h in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<div class="h">{{ h }}</div>{% endfor %}
+{% for w in weeks %}{% for d in w %}<a class="d {{ 'dim' if d.month != m }} {{ 'today' if d.isoformat() == today() }}" href="{{ url_for('appt.list_', date=d.isoformat()) }}">{{ d.day }}{% if counts.get(d.isoformat()) %}<b>{{ counts[d.isoformat()] }} appt.</b>{% endif %}</a>{% endfor %}{% endfor %}</div>
+{% endblock %}

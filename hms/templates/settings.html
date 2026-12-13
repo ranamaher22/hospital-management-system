@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card formcard"><form method="post" enctype="multipart/form-data" class="formgrid">{{ csrf() }}
+{% for k, label in fields %}<div class="field"><label>{{ label }}</label><input name="{{ k }}" value="{{ vals[k] }}" {{ 'disabled' if not w }}></div>{% endfor %}
+<div class="field wide"><label>Hospital logo (PNG or JPG, under 1 MB)</label><input type="file" name="logo" accept="image/png,image/jpeg" {{ 'disabled' if not w }}></div>
+{% if w %}<div class="formactions"><button class="btn primary">Save settings</button></div>{% endif %}</form></div>
+{% if g.user.role == 'sysadmin' %}
+<div class="card formcard"><h3>Demo data</h3>
+{% if demo %}<div class="warnbox">This system currently contains <b>demo (test) data</b>: demo patients, doctors, staff, medicines, beds and records. Remove it before real use.</div>{% else %}<p class="sub">No demo data is loaded.</p>{% endif %}
+<p>This button permanently deletes <b>all demo data and all operational records</b> (patients, appointments, invoices, results, attendance, notifications, logs). Settings and real accounts you created are kept. This cannot be undone. Take a backup first (copy the file <code>instance/hospital.db</code>).</p>
+<form method="post" action="{{ url_for('admin.clear_demo') }}" class="filters" data-confirm="Delete ALL demo data and records? This cannot be undone.">{{ csrf() }}<div class="field"><label>Type CLEAR to confirm</label><input name="confirm" autocomplete="off"></div><button class="btn danger">Clear demo data</button></form></div>{% endif %}
+{% endblock %}

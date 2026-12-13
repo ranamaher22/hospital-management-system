@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid g2">
+<div class="card"><h3>Today · {{ today() }}</h3>
+  {% if shift %}<p class="sub">Your shift: {{ shift.name }} ({{ shift.start_time }}–{{ shift.end_time }})</p>{% endif %}
+  {% if not t %}<p>You have not checked in today.</p><form method="post" action="{{ url_for('hr.check_in') }}">{{ csrf() }}<button class="btn primary">Check in now</button></form>
+  {% elif not t.check_out %}<p>Checked in at <b>{{ t.check_in[11:16] }}</b>{% if t.late_min %} {{ badge('Late') }} {{ t.late_min }} min{% endif %}</p><form method="post" action="{{ url_for('hr.check_out') }}">{{ csrf() }}<button class="btn primary">Check out</button></form>
+  {% else %}<p>In <b>{{ t.check_in[11:16] }}</b> · Out <b>{{ t.check_out[11:16] }}</b> · {{ t.hours }} hours</p>{% endif %}</div>
+<div class="card"><h3>Request leave</h3><form method="post" action="{{ url_for('hr.leave_request') }}" class="formgrid">{{ csrf() }}
+  <div class="field"><label>Type</label><select name="kind"><option>Annual</option><option>Sick</option><option>Unpaid</option><option>Other</option></select></div><div class="field"></div>
+  <div class="field"><label>From</label><input type="date" name="start_date" required></div><div class="field"><label>To</label><input type="date" name="end_date" required></div>
+  <div class="field wide"><label>Reason</label><input name="reason"></div><div class="formactions"><button class="btn primary">Send request</button></div></form></div>
+</div>
+<div class="grid g2"><div class="card"><h3>My attendance (last 31 days)</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>In</th><th>Out</th><th>Hours</th><th>Late</th></tr></thead><tbody>
+{% for h in hist %}<tr><td>{{ h.date }}</td><td>{{ h.check_in[11:16] if h.check_in else '' }}</td><td>{{ h.check_out[11:16] if h.check_out else '' }}</td><td>{{ h.hours or '' }}</td><td>{{ h.late_min or '' }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No records yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><h3>My leave requests</h3><div class="tablewrap"><table><thead><tr><th>Type</th><th>From</th><th>To</th><th>Status</th></tr></thead><tbody>
+{% for l in leaves %}<tr><td>{{ l.kind }}</td><td>{{ l.start_date }}</td><td>{{ l.end_date }}</td><td>{{ badge(l.status) }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No requests.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

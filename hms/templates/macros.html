@@ -1,0 +1,60 @@
+{% macro field(f, values) %}
+{% set v = values.get(f.name, f.get('value', '')) %}
+{% if f.type == 'heading' %}
+  <h3 class="fh">{{ f.label }}</h3>
+{% elif f.type == 'checkbox' %}
+  <label class="check"><input type="checkbox" name="{{ f.name }}" value="1" {{ 'checked' if v in ('1', 1, True) }}> {{ f.label }}</label>
+{% else %}
+<div class="field {{ 'wide' if f.wide }}">
+  <label for="f_{{ f.name }}">{{ f.label }}{% if f.required %} <span class="req">*</span>{% endif %}</label>
+  {% if f.type == 'select' %}
+    <select id="f_{{ f.name }}" name="{{ f.name }}" {{ 'required' if f.required }} {% if f.name == 'time' and time_current is defined %}data-current="{{ time_current }}" data-exclude="{{ time_exclude }}"{% endif %}>
+      {% for o in f.options %}<option value="{{ o[0] }}" {{ 'selected' if v|string == o[0]|string }} {% if o|length > 2 %}data-group="{{ o[2] }}"{% endif %}>{{ o[1] }}</option>{% endfor %}
+    </select>
+  {% elif f.type == 'textarea' %}
+    <textarea id="f_{{ f.name }}" name="{{ f.name }}" rows="{{ f.get('rows', 3) }}" {{ 'required' if f.required }} placeholder="{{ f.placeholder }}">{{ v }}</textarea>
+  {% else %}
+    <input id="f_{{ f.name }}" type="{{ f.type }}" name="{{ f.name }}" value="{{ v if f.type != 'password' else '' }}" {{ 'required' if f.required }}
+      placeholder="{{ f.placeholder }}" {% if f.type == 'number' %}step="{{ f.get('step', 'any') }}" min="{{ f.get('min', 0) }}"{% endif %}
+      {% if f.get('min_date') %}min="{{ f.min_date }}"{% endif %} {{ 'autocomplete=off' if f.type == 'password' }}>
+  {% endif %}
+  {% if f.help %}<small class="help">{{ f.help }}</small>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro pager(p) %}
+{% if p.pages > 1 %}
+<div class="pager">
+  <span>{{ p.total }} records · page {{ p.page }} of {{ p.pages }}</span>
+  {% if p.page > 1 %}<a href="{{ page_url(page=p.page - 1) }}">‹ Prev</a>{% endif %}
+  {% for n in range([1, p.page - 2]|max, [p.pages, p.page + 2]|min + 1) %}<a href="{{ page_url(page=n) }}" class="{{ 'on' if n == p.page }}">{{ n }}</a>{% endfor %}
+  {% if p.page < p.pages %}<a href="{{ page_url(page=p.page + 1) }}">Next ›</a>{% endif %}
+</div>
+{% elif p.total %}<div class="pager"><span>{{ p.total }} records</span></div>{% endif %}
+{% endmacro %}
+
+{% macro table(cols, rows, pager_=None, empty='No records found.') %}
+<div class="tablewrap"><table>
+  <thead><tr>{% for c in cols %}<th>{% if c[1] and pager_ %}<a href="{{ sort_url(c[1], pager_) }}">{{ c[0] }}{% if pager_.sort == c[1] %} {{ '▲' if pager_.dir == 'asc' else '▼' }}{% endif %}</a>{% else %}{{ c[0] }}{% endif %}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in rows %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ cols|length }}" class="empty">{{ empty }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if pager_ %}{{ pager(pager_) }}{% endif %}
+{% endmacro %}
+
+{% macro filters(fields, values) %}
+<form method="get" class="filters">
+  {% for f in fields %}<div class="field">{% if f.type == 'select' %}
+    <label>{{ f.label }}</label><select name="{{ f.name }}"><option value="">All</option>{% for o in f.options %}<option value="{{ o[0] }}" {{ 'selected' if values.get(f.name, '') == o[0]|string }}>{{ o[1] }}</option>{% endfor %}</select>
+  {% else %}<label>{{ f.label }}</label><input type="{{ f.type }}" name="{{ f.name }}" value="{{ values.get(f.name, '') }}" placeholder="{{ f.placeholder }}">{% endif %}</div>{% endfor %}
+  <button class="btn">Filter</button><a class="btn ghost" href="{{ request.path }}">Reset</a>
+</form>
+{% endmacro %}
+
+{% macro bars(data, color='#1565c0') %}
+{% set mx = ([data|map(attribute=1)|max, 1]|max) if data else 1 %}
+<div class="bars">{% for d in data %}<div class="bar"><div class="col" style="height: {{ (d[1] / mx * 100)|round|int }}%; background: {{ color }}"><span>{{ d[1] }}</span></div><label>{{ d[0] }}</label></div>{% endfor %}</div>
+{% endmacro %}

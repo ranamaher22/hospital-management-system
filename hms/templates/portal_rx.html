@@ -1,0 +1,4 @@
+{% extends 'portal_base.html' %}
+{% block content %}
+{% for r, items in data %}<div class="card"><h3>{{ r.created_at[:10] }} · Dr. {{ r.doctor }} {{ badge(r.status) }}</h3><ul>{% for i in items %}<li><b>{{ i.name }}</b> — {{ i.dosage }} {{ i.frequency }} {{ i.duration }} (qty {{ i.qty }})</li>{% endfor %}</ul></div>{% else %}<div class="card"><p class="empty">No prescriptions yet.</p></div>{% endfor %}
+{% endblock %}

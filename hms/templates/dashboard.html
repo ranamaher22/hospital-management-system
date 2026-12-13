@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'macros.html' import bars %}
+{% block content %}
+<div class="grid g4" style="margin-bottom:18px">{% for label, value, _ in kpis %}<div class="kpi"><span>{{ label }}</span><b>{{ value }}</b></div>{% else %}<div class="card">Welcome. Use the menu on the left to open your pages.</div>{% endfor %}</div>
+<div class="grid g2">
+  {% if chart_appt %}<div class="card"><h3>Appointments, last 7 days</h3>{{ bars(chart_appt) }}</div>{% endif %}
+  {% if chart_rev %}<div class="card"><h3>Revenue, last 7 days ({{ setting('currency') }})</h3>{{ bars(chart_rev, '#16825d') }}</div>{% endif %}
+  {% if upcoming %}<div class="card"><h3>My schedule today</h3>{% for a in upcoming %}<p style="margin:6px 0">{{ a.time }} · {{ a.pname }} {{ badge(a.status) }}</p>{% endfor %}</div>{% endif %}
+  {% if stock_alerts %}<div class="card"><h3>Low stock alerts</h3>{% for s in stock_alerts %}<p style="margin:6px 0">{{ s.name }}: <b>{{ s.stock }}</b> left (reorder at {{ s.reorder_level }})</p>{% endfor %}</div>{% endif %}
+  <div class="card"><h3>Notifications</h3>{% for n in notes %}<a class="notice {{ '' if n.read else 'unread' }}" href="{{ url_for('notification_go', nid=n.id) }}"><span>{{ n.message }}</span><small>{{ n.created_at|dt }}</small></a>{% else %}<p class="empty">No notifications</p>{% endfor %}</div>
+  {% if activity %}<div class="card"><h3>Recent activities</h3>{% for a in activity %}<div class="notice"><span><b>{{ a.user_name }}</b>: {{ a.action }} {{ a.details }}</span><small>{{ a.created_at|dt }}</small></div>{% endfor %}</div>{% endif %}
+</div>
+{% endblock %}

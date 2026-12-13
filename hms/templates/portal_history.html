@@ -1,0 +1,7 @@
+{% extends 'portal_base.html' %}
+{% block content %}
+<div class="card"><h3>Summary</h3><p><b>Allergies:</b> {{ p.allergies or 'None recorded' }}</p><p><b>Medical history:</b> {{ p.medical_history or '—' }}</p></div>
+{% for v in visits %}<div class="card"><h3>{{ v.created_at[:10] }} · Dr. {{ v.doctor }}</h3><p><b>Diagnosis:</b> {{ v.diagnosis }}</p><p><b>Treatment plan:</b> {{ v.treatment_plan or '—' }}</p></div>{% else %}<div class="card"><p class="empty">No completed visits yet.</p></div>{% endfor %}
+{% for a in adms %}<div class="card"><h3>Hospital stay · {{ a.admitted_at[:10] }} to {{ a.discharged_at[:10] }}</h3><p style="white-space:pre-wrap">{{ a.summary }}</p></div>{% endfor %}
+<p class="sub">Your medical record can only be changed by authorized medical staff.</p>
+{% endblock %}

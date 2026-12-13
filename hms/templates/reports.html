@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="sub">Reports are generated from the real records in the database. You only see the reports for modules you can access.</p>
+<div class="grid g3">{% for k, r in reps.items() %}<a class="card" href="{{ url_for('rep.show', key=k) }}" style="color:inherit"><h3>{{ r[0] }}</h3><p class="sub">Open report</p></a>{% else %}<div class="card">No reports available for your role.</div>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="pagehead"><p class="sub">{{ d.description or '' }}</p><div class="actions">{% if can('departments', 'w') %}<a class="btn" href="{{ url_for('admin.department_edit', did=d.id) }}">Edit</a><a class="btn primary" href="{{ url_for('admin.service_new', dept_id=d.id) }}">+ Add service</a>{% endif %}</div></div>
+<div class="grid g2">
+<div class="card"><h3>Doctors and staff</h3>{% for u in people %}<p style="margin:6px 0"><b>{{ u.name }}</b> · {{ ROLES[u.role] }}{% if u.specialty %} · {{ u.specialty }}{% endif %}</p>{% else %}<p class="empty">Nobody is assigned to this department yet. Assign people from the Doctors or Staff pages.</p>{% endfor %}</div>
+<div class="card"><h3>Department services</h3>{% for s in svc %}<p style="margin:6px 0">{{ s.name }} <small>({{ s.kind }})</small> — {{ money(s.price) }} {{ setting('currency') }} {{ badge('Active' if s.active else 'Inactive') }}</p>{% else %}<p class="empty">No services yet.</p>{% endfor %}</div></div>
+{% endblock %}

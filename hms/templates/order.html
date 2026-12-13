@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="pagehead"><div></div><div class="actions"><a class="btn" href="{{ back }}">Back to list</a></div></div>
+<div class="grid g2">
+<div class="card"><h3>{{ o.name }} {{ badge(o.status) }}</h3><dl class="info">
+<dt>Patient</dt><dd>{{ o.pcode }} · {{ o.pname }}</dd><dt>Gender</dt><dd>{{ o.gender or '—' }}</dd><dt>Requested by</dt><dd>{{ o.dname or '—' }}</dd><dt>Priority</dt><dd>{{ badge(o.priority) if o.priority != 'Routine' else 'Routine' }}</dd>
+<dt>Requested</dt><dd>{{ o.created_at|dt }}</dd>{% if o.sample_at %}<dt>Sample collected</dt><dd>{{ o.sample_at|dt }}</dd>{% endif %}{% if o.scheduled_at %}<dt>Scheduled for</dt><dd>{{ o.scheduled_at|dt }}</dd>{% endif %}
+{% if o.approved_at %}<dt>Approved</dt><dd>{{ o.approved_at|dt }}</dd>{% endif %}</dl></div>
+<div class="card"><h3>Progress</h3><div class="tabs">{% for s in flow %}<span class="badge {{ 'good' if flow.index(s) <= flow.index(o.status) else '' }}">{{ s }}</span>{% endfor %}</div>
+{% if see and o.result %}<h3>{{ 'Result' if o.kind == 'lab' else 'Report' }}</h3><p style="white-space:pre-wrap">{{ o.result }}</p>{% if o.details %}<p class="sub" style="white-space:pre-wrap">{{ o.details }}</p>{% endif %}
+{% elif o.status != 'Approved' and not tech %}<p class="sub">The result becomes available after the technician approves it.</p>{% endif %}</div>
+</div>
+{% if tech and o.status != 'Approved' and o.status != 'Cancelled' %}
+<div class="card"><h3>Update this request</h3>
+{% if o.status == 'Pending' and o.kind == 'lab' %}<form method="post" action="{{ url_for('orders.act', oid=o.id, action='collect') }}">{{ csrf() }}<button class="btn primary">Register sample as collected</button></form>
+{% elif o.status == 'Pending' %}<form method="post" action="{{ url_for('orders.act', oid=o.id, action='schedule') }}" class="filters">{{ csrf() }}<div class="field"><label>Examination date and time</label><input type="datetime-local" name="when" value="{{ now_local }}" required></div><button class="btn primary">Schedule examination</button></form>
+{% elif o.status in ('Sample Collected', 'Scheduled') %}<form method="post" action="{{ url_for('orders.act', oid=o.id, action='start') }}">{{ csrf() }}<button class="btn primary">Start {{ 'test' if o.kind == 'lab' else 'examination' }}</button></form>
+{% elif o.status == 'In Progress' %}<form method="post" action="{{ url_for('orders.act', oid=o.id, action='result') }}" class="formgrid">{{ csrf() }}
+  <div class="field wide"><label>{{ 'Test result' if o.kind == 'lab' else 'Radiology report' }} <span class="req">*</span></label><textarea name="result" rows="5" required></textarea></div>
+  <div class="field wide"><label>{{ 'Notes / reference ranges' if o.kind == 'lab' else 'Examination details (technique, findings)' }}</label><textarea name="details" rows="3"></textarea></div><div class="formactions"><button class="btn primary">Save and send for approval</button></div></form>
+{% elif o.status == 'Completed' %}<p>Review the result above, then approve it. Approval makes it available to the doctor and the patient.</p>
+  <form method="post" action="{{ url_for('orders.act', oid=o.id, action='approve') }}" class="inline" data-confirm="Approve this result? It will be released to the doctor and patient.">{{ csrf() }}<button class="btn primary">Review and approve</button></form>
+  <form method="post" action="{{ url_for('orders.act', oid=o.id, action='reopen') }}" class="inline">{{ csrf() }}<button class="btn">Send back for correction</button></form>{% endif %}</div>{% endif %}
+{% endblock %}

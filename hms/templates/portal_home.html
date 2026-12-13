@@ -1,0 +1,9 @@
+{% extends 'portal_base.html' %}
+{% block content %}
+<div class="grid g3">
+<div class="card"><h3>Upcoming appointments</h3>{% for a in ap %}<p style="margin:6px 0"><b>{{ a.date }} {{ a.time }}</b> with {{ a.doctor }} {{ badge(a.status) }}</p>{% else %}<p class="sub">No upcoming appointments.</p>{% endfor %}<a class="btn primary" href="{{ url_for('portal.book_appt') }}">Book appointment</a></div>
+<div class="card"><h3>Latest results</h3>{% for r in res %}<p style="margin:6px 0">{{ r.name }} <small>({{ r.approved_at[:10] }})</small></p>{% else %}<p class="sub">No approved results yet.</p>{% endfor %}<a class="btn" href="{{ url_for('portal.results') }}">All results</a></div>
+<div class="card"><h3>Balance due</h3><p style="font-size:26px;margin:4px 0"><b>{{ money(owed) }}</b> {{ setting('currency') }}</p><a class="btn" href="{{ url_for('portal.invoices') }}">View invoices</a></div>
+</div>
+<div class="card"><h3>Notifications</h3>{% for n in notes %}<a class="notice {{ '' if n.read else 'unread' }}" href="{{ url_for('notification_go', nid=n.id) }}"><span>{{ n.message }}</span><small>{{ n.created_at|dt }}</small></a>{% else %}<p class="empty">No notifications.</p>{% endfor %}</div>
+{% endblock %}

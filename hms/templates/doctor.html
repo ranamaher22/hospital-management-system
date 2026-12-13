@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid g2">
+<div class="card"><h3>{{ d.name }}</h3><dl class="info"><dt>Specialty</dt><dd>{{ d.specialty or '—' }}</dd><dt>Department</dt><dd>{{ d.dept or '—' }}</dd><dt>Email</dt><dd>{{ d.email }}</dd><dt>Phone</dt><dd>{{ d.phone or '—' }}</dd><dt>Status</dt><dd>{{ badge(d.emp_status if d.active else 'Inactive') }}</dd></dl>
+{% if can('doctors', 'w') %}<p class="actions" style="margin-top:14px"><a class="btn" href="{{ url_for('hr.doctor_edit', uid=d.id) }}">Edit</a>
+{% for s in ['Active', 'On Leave', 'Suspended'] if s != d.emp_status %}<form method="post" action="{{ url_for('hr.availability', uid=d.id) }}" class="inline">{{ csrf() }}<input type="hidden" name="status" value="{{ s }}"><button class="btn sm">Set {{ s }}</button></form>{% endfor %}</p>{% endif %}</div>
+<div class="card"><h3>Working schedule</h3><p class="sub">With no schedule, the hospital working hours ({{ setting('work_start') }}–{{ setting('work_end') }}) are used.</p>
+<table><tbody>{% for s in sched %}<tr><td>{{ WD[s.weekday] }}</td><td>{{ s.start_time }} – {{ s.end_time }}</td><td>{% if can('doctors', 'w') %}<form method="post" action="{{ url_for('hr.schedule_del', uid=d.id, sid=s.id) }}" class="inline">{{ csrf() }}<button class="btn sm danger">Remove</button></form>{% endif %}</td></tr>{% else %}<tr><td class="empty">No schedule set.</td></tr>{% endfor %}</tbody></table>
+{% if can('doctors', 'w') %}<form method="post" action="{{ url_for('hr.schedule_add', uid=d.id) }}" class="filters" style="margin-top:12px">{{ csrf() }}<div class="field"><label>Day</label><select name="weekday">{% for n in WD %}<option value="{{ loop.index0 }}">{{ n }}</option>{% endfor %}</select></div><div class="field"><label>From</label><input type="time" name="start" required></div><div class="field"><label>To</label><input type="time" name="end" required></div><button class="btn primary">Add</button></form>{% endif %}</div>
+</div>
+<div class="card"><h3>Upcoming appointments</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Status</th></tr></thead><tbody>
+{% for a in appts %}<tr><td>{{ a.date }}</td><td>{{ a.time }}</td><td>{{ a.pcode }} · {{ a.pname }}</td><td>{{ badge(a.status) }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No upcoming appointments.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

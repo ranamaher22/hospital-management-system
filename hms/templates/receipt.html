@@ -1,0 +1,10 @@
+{% extends 'portal_base.html' if portal else 'base.html' %}
+{% block content %}
+<div class="receipt"><h2>{{ setting('hospital_name') }}</h2><p style="text-align:center" class="sub">{{ setting('address') }} {{ setting('phone') }}</p><hr>
+<p><b>{{ i.number }}</b> · {{ i.created_at|dt }}<br>Patient: {{ i.pcode }} · {{ i.pname }}</p>
+<table><thead><tr><th>Service</th><th>Qty</th><th>Amount</th></tr></thead><tbody>{% for c in items %}<tr><td>{{ c.description }}</td><td>{{ c.qty|round(2) }}</td><td>{{ money(c.amount) }}</td></tr>{% endfor %}</tbody></table>
+<p style="text-align:right"><b>Total: {{ money(i.total) }} {{ setting('currency') }}</b><br>Paid: {{ money(i.paid) }} · Balance: {{ money(i.total - i.paid) }}</p>
+{% if pays %}<h4>Payments</h4>{% for y in pays %}<p>{{ y.created_at|dt }} · {{ 'Payment' if y.kind == 'payment' else 'Refund' }} · {{ y.method }} · {{ money(y.amount) }}</p>{% endfor %}{% endif %}
+<p class="sub" style="text-align:center">Thank you.</p></div>
+<p class="noprint" style="text-align:center"><button class="btn primary" data-print>Print</button></p>
+{% endblock %}

@@ -1,0 +1,11 @@
+{
+  "name": "Hospital Management System",
+  "short_name": "Hospital HMS",
+  "description": "Hospital operations and patient portal",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#12345a",
+  "icons": [{"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}

@@ -1,0 +1,5 @@
+{% extends 'portal_base.html' %}
+{% block content %}
+<p class="sub">Only results approved by the hospital appear here. You cannot change them.</p>
+{% for r in rows %}<div class="card"><h3>{{ r.name }} <small class="sub">{{ 'Laboratory' if r.kind == 'lab' else 'Radiology' }} · {{ r.approved_at[:10] }} · Dr. {{ r.doctor }}</small></h3><p style="white-space:pre-wrap">{{ r.result }}</p>{% if r.details %}<p class="sub" style="white-space:pre-wrap">{{ r.details }}</p>{% endif %}</div>{% else %}<div class="card"><p class="empty">No approved results yet.</p></div>{% endfor %}
+{% endblock %}

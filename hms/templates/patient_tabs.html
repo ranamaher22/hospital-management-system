@@ -1,0 +1,2 @@
+<div class="tabs"><a class="{{ 'on' if tab == 'profile' }}" href="{{ url_for('pat.profile', pid=p.id) }}">Profile</a>
+{% if can('emr') %}<a class="{{ 'on' if tab == 'emr' }}" href="{{ url_for('pat.emr', pid=p.id) }}">Medical record</a>{% endif %}</div>

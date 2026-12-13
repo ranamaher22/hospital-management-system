@@ -1,0 +1,5 @@
+{% extends 'portal_base.html' %}
+{% block content %}
+<div class="card"><h3>Send a complaint or inquiry</h3><form method="post">{{ csrf() }}<div class="field"><textarea name="message" rows="4" required></textarea></div><button class="btn primary">Send</button></form></div>
+{% for c in rows %}<div class="card"><p><small class="sub">{{ c.created_at|dt }}</small> {{ badge(c.status) }}</p><p>{{ c.message }}</p>{% if c.response %}<p class="warnbox" style="background:#d9f2ec;color:#0b5e57"><b>Reply:</b> {{ c.response }}</p>{% endif %}</div>{% endfor %}
+{% endblock %}

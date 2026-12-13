@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="pagehead"><div></div><div class="actions"><a class="btn" href="{{ url_for('adm.list_') }}">Back</a>{% if can('emr') %}<a class="btn" href="{{ url_for('pat.emr', pid=a.patient_id) }}">Medical record</a>{% endif %}</div></div>
+{% if a.allergies and a.allergies|lower != 'none' and clinical %}<div class="warnbox"><b>Allergies:</b> {{ a.allergies }}</div>{% endif %}
+<div class="grid g2">
+<div class="card"><h3>{{ a.pcode }} · {{ a.pname }} {{ badge(a.status) }} {% if a.emergency %}<span class="badge bad">Emergency</span>{% endif %}</h3><dl class="info">
+<dt>Responsible doctor</dt><dd>{{ a.dname or '—' }}</dd><dt>Reason</dt><dd>{{ a.reason }}</dd><dt>Requested</dt><dd>{{ a.requested_at|dt }}</dd>
+<dt>Bed</dt><dd>{{ bed_label(bed) if bed else '—' }}</dd><dt>Admitted</dt><dd>{{ (a.admitted_at or '—')|dt }}</dd>{% if days %}<dt>Days so far</dt><dd>{{ days }}</dd>{% endif %}
+{% if a.discharged_at %}<dt>Discharged</dt><dd>{{ a.discharged_at|dt }}</dd>{% endif %}{% if a.summary %}<dt>Discharge summary</dt><dd style="white-space:pre-wrap">{{ a.summary }}</dd>{% endif %}</dl></div>
+<div class="card"><h3>Actions</h3>
+{% if a.status == 'Requested' and w %}<form method="post" action="{{ url_for('adm.assign', aid=a.id) }}">{{ csrf() }}<div class="field"><label>Assign bed</label><select name="bed_id" required><option value="">Choose an available bed</option>{% for v, l in free %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>{% if not free %}<p class="warnbox">No bed is available now. Add beds or free one.</p>{% endif %}<button class="btn primary">Admit patient to this bed</button></form>
+<form method="post" action="{{ url_for('adm.cancel', aid=a.id) }}" data-confirm="Cancel this admission request?" style="margin-top:10px">{{ csrf() }}<button class="btn danger">Cancel request</button></form>
+{% elif a.status in ('Admitted', 'Discharge Planned') %}
+  {% if doctor %}<form method="post" action="{{ url_for('adm.decide', aid=a.id) }}">{{ csrf() }}<div class="field"><label>Discharge summary (diagnosis, treatment given, instructions)</label><textarea name="summary" rows="5" required>{{ a.summary or '' }}</textarea></div><button class="btn primary">{{ 'Update' if a.status == 'Discharge Planned' else 'Record discharge decision' }}</button></form>{% endif %}
+  {% if a.status == 'Discharge Planned' and w %}<hr><p>Unbilled charges: <b>{{ money(unbilled) }}</b> · Unpaid invoices: <b>{{ money(owed) }}</b> {{ setting('currency') }}</p>
+  <form method="post" action="{{ url_for('adm.discharge', aid=a.id) }}" data-confirm="Complete the discharge? The bed will be sent for cleaning.">{{ csrf() }}<label class="check"><input type="checkbox" name="override" value="1"> Discharge with outstanding balance (approved)</label><button class="btn primary">Complete discharge</button></form>
+  {% elif a.status == 'Admitted' and not doctor %}<p class="sub">Waiting for the doctor's discharge decision.</p>{% endif %}
+{% else %}<p class="sub">No actions available.</p>{% endif %}</div>
+</div>
+{% if a.status in ('Admitted', 'Discharge Planned') and clinical %}
+<div class="grid g2"><div class="card"><h3>Record vital signs</h3><form method="post" action="{{ url_for('adm.vitals', aid=a.id) }}" class="formgrid">{{ csrf() }}
+<div class="field"><label>Blood pressure</label><input name="bp"></div><div class="field"><label>Heart rate</label><input name="heart_rate"></div><div class="field"><label>Temperature °C</label><input name="temperature"></div><div class="field"><label>SpO₂ %</label><input name="spo2"></div><div class="field"><label>Respiratory rate</label><input name="resp_rate"></div><div class="field"><label>Weight kg</label><input name="weight"></div>
+<div class="field wide"><label>Note</label><input name="note"></div><div class="formactions"><button class="btn primary">Save vitals</button></div></form></div>
+<div class="card"><h3>Add {{ 'progress' if doctor else 'nursing' }} note</h3><form method="post" action="{{ url_for('adm.note', aid=a.id) }}">{{ csrf() }}<div class="field"><textarea name="text" rows="5" required></textarea></div><button class="btn primary">Save note</button></form></div></div>{% endif %}
+<div class="grid g2"><div class="card"><h3>Vital signs</h3><div class="tablewrap"><table><thead><tr><th>Time</th><th>BP</th><th>HR</th><th>Temp</th><th>SpO₂</th><th>By</th></tr></thead><tbody>{% for v in vit %}<tr><td>{{ v.created_at|dt }}</td><td>{{ v.bp }}</td><td>{{ v.heart_rate }}</td><td>{{ v.temperature }}</td><td>{{ v.spo2 }}</td><td>{{ v.by_name }}</td></tr>{% else %}<tr><td colspan="6" class="empty">None yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><h3>Care notes</h3>{% for n in notes %}<p><b>{{ n.kind }}</b> · {{ n.author }} · {{ n.created_at|dt }}<br>{{ n.text }}</p>{% else %}<p class="empty">None yet.</p>{% endfor %}</div></div>
+{% endblock %}

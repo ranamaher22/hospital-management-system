@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · {{ setting('hospital_name') }}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="lp">
+<section class="lp-hero" aria-label="About the system">
+  <div class="lp-orb o1"></div><div class="lp-orb o2"></div><div class="lp-orb o3"></div>
+  <div class="lp-hero-in">
+    <div class="lp-brand">{% if has_logo %}<img src="{{ url_for('logo') }}?v={{ logo_v }}" alt="">{% else %}<span class="lp-mark">✚</span>{% endif %}<span>{{ setting('hospital_name') }}</span></div>
+    <h1>Every department.<br><span>One connected system.</span></h1>
+    <p class="lead">From the front desk to the pharmacy, everyone works on the same patient record, in real time.</p>
+    <svg class="lp-ecg" viewBox="0 0 520 70" aria-hidden="true"><path pathLength="700" d="M0 36 H110 l12-9 l12 9 H190 l10-30 l14 62 l12-50 l8 18 H300 l12-10 l12 10 H380 l10-22 l14 44 l10-22 H520"/></svg>
+    <ul class="lp-feat">
+      <li style="animation-delay:.2s"><span class="lp-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/></svg></span><span><b>Smart appointments</b><small>No double bookings, instant check-in</small></span></li>
+      <li style="animation-delay:.4s"><span class="lp-ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>Safe by role</b><small>Every user sees only what their job needs</small></span></li>
+      <li style="animation-delay:.6s"><span class="lp-ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7 12h3l1.5-3 2 6 1.5-3H17"/></svg></span><span><b>One patient record</b><small>Lab, radiology, pharmacy and billing, all linked</small></span></li>
+    </ul>
+  </div>
+</section>
+<section class="lp-side">
+  <div class="lp-card">
+    <h2>Welcome back <span class="lp-ar" dir="rtl" lang="ar">أهلاً بك</span></h2>
+    <p class="sub">Sign in to continue to your workspace</p>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+    <form method="post" autocomplete="on">{{ csrf() }}
+      <div class="field"><label for="em">Username or email</label><input id="em" type="email" name="email" required autofocus placeholder="name@hospital.com"></div>
+      <div class="field"><label for="pw">Password</label><div class="lp-pw"><input id="pw" type="password" name="password" required placeholder="Your password"><button type="button" class="lp-eye" data-toggle-pw aria-label="Show or hide password">👁</button></div></div>
+      <div class="row"><label class="check"><input type="checkbox" name="remember" value="1"> Remember me</label><a href="{{ url_for('auth.forgot') }}">Forgot password?</a></div>
+      <button class="btn primary block lp-go">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    {% if demo %}<div class="lp-demo"><div class="lp-demo-h"><b>Try the demo</b><span>test data · password <code>demo123</code></span></div>
+      <p class="sm">Pick a role to fill in the login, and see what each person can access.</p>
+      <div class="lp-roles">{% for ic, r, e in [('🧑‍💼','Hospital Admin','hospital@demo.test'),('🛎️','Receptionist','reception@demo.test'),('🩺','Doctor','doctor@demo.test'),('💉','Nurse','nurse@demo.test'),('🧪','Laboratory','lab@demo.test'),('🩻','Radiology','radiology@demo.test'),('💊','Pharmacist','pharmacist@demo.test'),('💰','Accountant','accountant@demo.test'),('👥','HR Officer','hr@demo.test'),('📦','Storekeeper','store@demo.test'),('🙋','Patient','patient@demo.test')] %}<button type="button" class="lp-role" data-fill="{{ e }}"><span>{{ ic }}</span>{{ r }}</button>{% endfor %}</div>
+      <p class="sm" style="margin-top:10px">System administrator: <code>admin@hospital.local</code> / <code>Admin@12345</code></p></div>{% endif %}
+  </div>
+</section>
+<script src="{{ url_for('static', filename='app.js') }}"></script></body></html>

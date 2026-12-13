@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="tabs">{% for r, n in roles %}<a class="{{ 'on' if r == role }}" href="{{ url_for('admin.role_perms', role=r) }}">{{ n }}</a>{% endfor %}</div>
+<div class="card formcard"><p class="sub">Default access of every user with the role <b>{{ ROLES[role] }}</b>. Individual users can still be customized from the Users page.</p>
+<form method="post">{{ csrf() }}<input type="hidden" name="role" value="{{ role }}"><input type="hidden" name="save" value="1"><div class="tablewrap"><table><thead><tr><th>Module</th><th>Access</th></tr></thead><tbody>
+{% for m in mods %}{% set c = cur.get(m, '') %}<tr><td>{{ MODS[m] }}</td><td><select name="m_{{ m }}"><option value="none" {{ 'selected' if not c }}>No access</option><option value="r" {{ 'selected' if c == 'r' }}>Read only</option><option value="w" {{ 'selected' if c == 'w' }}>Read & write</option></select></td></tr>{% endfor %}
+</tbody></table></div><div class="formactions" style="margin-top:14px"><button class="btn primary">Save role permissions</button></div></form></div>
+{% endblock %}

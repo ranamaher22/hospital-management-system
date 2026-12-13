@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="pagehead"><div></div><div class="actions"><a class="btn" href="{{ url_for('pharm.rx_list') }}">Back</a></div></div>
+<div class="card"><h3>{{ r.pcode }} · {{ r.pname }} {{ badge(r.status) }}</h3><p class="sub">Prescribed by {{ r.dname }} · {{ r.created_at|dt }}</p>
+{% if warn %}<div class="warnbox"><b>Allergy alert:</b> patient allergies are "{{ r.allergies }}". Check: {{ warn|join(', ') }}.</div>{% elif r.allergies and r.allergies|lower != 'none' %}<div class="warnbox">Patient allergies: {{ r.allergies }}</div>{% endif %}
+<div class="tablewrap"><table><thead><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Qty</th><th>Dispensed</th><th>Available</th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.dosage }}</td><td>{{ i.frequency }}</td><td>{{ i.duration }}</td><td>{{ i.qty }}</td><td>{{ i.dispensed }}</td><td>{% if i.stock >= i.qty - i.dispensed %}{{ badge('Available') }}{% elif i.stock > 0 %}{{ badge('Low') }} {{ i.stock }}{% else %}{{ badge('Out') }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if r.status in ('Pending', 'Partially Dispensed') and can('pharmacy', 'w') %}
+<p class="actions" style="margin-top:14px"><form method="post" action="{{ url_for('pharm.dispense', rid=r.id) }}" class="inline" data-confirm="Dispense the available medicines and update stock?">{{ csrf() }}<button class="btn primary">Dispense medicines</button></form>
+<form method="post" action="{{ url_for('pharm.unavailable', rid=r.id) }}" class="filters" data-confirm="Mark this prescription as unavailable and inform the doctor?">{{ csrf() }}<div class="field"><input name="note" placeholder="Reason (optional)"></div><button class="btn danger">Mark unavailable</button></form></p>{% endif %}</div>
+{% endblock %}

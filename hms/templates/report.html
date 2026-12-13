@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="pagehead"><form method="get" class="filters">{% if ranged %}<div class="field"><label>From</label><input type="date" name="start" value="{{ start }}"></div><div class="field"><label>To</label><input type="date" name="end" value="{{ end }}"></div><button class="btn primary">Show</button>{% endif %}</div>
+<div class="actions"><a class="btn" href="{{ url_for('rep.index') }}">All reports</a><a class="btn" href="{{ page_url(export='csv') }}">Export CSV</a><button class="btn" data-print>Print</button></div></div>
+<div class="tablewrap"><table><thead><tr>{% for h in header %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in rows %}<tr>{% for c in r %}<td>{{ '' if c is none else c }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ header|length }}" class="empty">No data for this period.</td></tr>{% endfor %}</tbody></table></div>
+<p class="sub">{{ rows|length }} rows</p>
+{% endblock %}

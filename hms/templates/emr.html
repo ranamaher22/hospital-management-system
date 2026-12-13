@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'patient_tabs.html' %}
+<div class="card"><h3>{{ p.code }} · {{ p.name }} · {{ age or '—' }} yrs · {{ p.gender or '—' }} · Blood {{ p.blood_type or '—' }}</h3>
+{% if p.allergies and p.allergies|lower != 'none' %}<div class="warnbox"><b>Allergies:</b> {{ p.allergies }}</div>{% endif %}
+{% if clinical and g.user.role == 'doctor' %}
+<form method="post" action="{{ url_for('pat.update_clinical', pid=p.id) }}" class="formgrid">{{ csrf() }}
+  <div class="field"><label>Allergies</label><textarea name="allergies" rows="2">{{ p.allergies or '' }}</textarea></div>
+  <div class="field"><label>Medical history</label><textarea name="medical_history" rows="2">{{ p.medical_history or '' }}</textarea></div>
+  <div class="formactions"><button class="btn">Update allergies / history</button></div></form>
+{% else %}<p><b>Medical history:</b> {{ p.medical_history or '—' }}</p>{% endif %}</div>
+
+{% if clinical %}
+<div class="grid g2">
+<div class="card"><h3>Record vital signs</h3><form method="post" action="{{ url_for('pat.add_vitals', pid=p.id) }}" class="formgrid">{{ csrf() }}
+  <div class="field"><label>Blood pressure</label><input name="bp" placeholder="120/80"></div><div class="field"><label>Heart rate</label><input name="heart_rate"></div>
+  <div class="field"><label>Temperature °C</label><input name="temperature"></div><div class="field"><label>SpO₂ %</label><input name="spo2"></div>
+  <div class="field"><label>Respiratory rate</label><input name="resp_rate"></div><div class="field"><label>Weight kg</label><input name="weight"></div>
+  <div class="field wide"><label>Note</label><input name="note"></div><div class="formactions"><button class="btn primary">Save vitals</button></div></form></div>
+<div class="card"><h3>Add {{ 'medical' if g.user.role == 'doctor' else 'nursing' }} note</h3><form method="post" action="{{ url_for('pat.add_note', pid=p.id) }}">{{ csrf() }}
+  <div class="field"><textarea name="text" rows="5" required></textarea></div><button class="btn primary">Save note</button></form></div>
+</div>{% endif %}
+
+<div class="card"><h3>Visits and diagnoses</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Doctor</th><th>Complaint / symptoms</th><th>Diagnosis</th><th>Treatment plan</th></tr></thead><tbody>
+{% for v in visits %}<tr><td>{{ v.created_at|dt }}</td><td>{{ v.doctor }}</td><td>{{ v.complaint or '' }}<br><small>{{ v.symptoms or '' }}</small></td><td>{{ v.diagnosis or '—' }}</td><td>{{ v.treatment_plan or '—' }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No visits recorded.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card"><h3>Vital signs</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>BP</th><th>HR</th><th>Temp</th><th>SpO₂</th><th>Resp</th><th>Weight</th><th>By</th><th>Note</th></tr></thead><tbody>
+{% for v in vitals %}<tr><td>{{ v.created_at|dt }}</td><td>{{ v.bp }}</td><td>{{ v.heart_rate }}</td><td>{{ v.temperature }}</td><td>{{ v.spo2 }}</td><td>{{ v.resp_rate }}</td><td>{{ v.weight }}</td><td>{{ v.by_name }}</td><td>{{ v.note }}</td></tr>{% else %}<tr><td colspan="9" class="empty">No vital signs recorded.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="grid g2">
+<div class="card"><h3>Prescriptions</h3>{% for r, items in rx %}<p><b>{{ r.created_at|dt }}</b> · {{ r.doctor }} {{ badge(r.status) }}</p><ul>{% for i in items %}<li>{{ i.name }} — {{ i.dosage }} {{ i.frequency }} {{ i.duration }} (qty {{ i.qty }})</li>{% endfor %}</ul>{% else %}<p class="empty">None</p>{% endfor %}</div>
+<div class="card"><h3>Medical notes</h3>{% for n in notes %}<p><b>{{ n.kind }}</b> · {{ n.author }} · {{ n.created_at|dt }}<br>{{ n.text }}</p>{% else %}<p class="empty">None</p>{% endfor %}</div>
+<div class="card"><h3>Laboratory results</h3>{% for o in labs %}<p><b>{{ o.name }}</b> {{ badge(o.status) }} <small>{{ o.created_at|dt }}</small><br>{% if o.status == 'Approved' %}{{ o.result }}{% else %}<span class="sub">Result not available yet</span>{% endif %}</p>{% else %}<p class="empty">None</p>{% endfor %}</div>
+<div class="card"><h3>Radiology reports</h3>{% for o in rads %}<p><b>{{ o.name }}</b> {{ badge(o.status) }} <small>{{ o.created_at|dt }}</small><br>{% if o.status == 'Approved' %}{{ o.result }}{% else %}<span class="sub">Report not available yet</span>{% endif %}</p>{% else %}<p class="empty">None</p>{% endfor %}</div>
+</div>
+<div class="card"><h3>Admissions</h3><div class="tablewrap"><table><thead><tr><th>Status</th><th>Admitted</th><th>Discharged</th><th>Bed</th><th>Reason</th></tr></thead><tbody>
+{% for a in adms %}<tr><td>{{ badge(a.status) }}</td><td>{{ (a.admitted_at or '')|dt }}</td><td>{{ (a.discharged_at or '')|dt }}</td><td>{{ (a.room_no ~ '-' ~ a.bed_no) if a.bed_no else '—' }}</td><td>{{ a.reason }}</td></tr>{% else %}<tr><td colspan="5" class="empty">None</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

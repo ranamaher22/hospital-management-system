@@ -1,0 +1,9 @@
+{% extends 'portal_base.html' %}
+{% block content %}
+<div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody>
+{% for i in inv %}<tr><td>{{ i.number }}</td><td>{{ i.created_at[:10] }}</td><td>{{ money(i.total) }}</td><td>{{ money(i.paid) }}</td><td>{{ money(i.total - i.paid) }}</td><td>{{ badge(i.status) }}</td><td><a class="btn sm" href="{{ url_for('portal.receipt', iid=i.id) }}">View</a></td></tr>{% else %}<tr><td colspan="7" class="empty">No invoices yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2 style="margin:20px 0 10px;font-size:18px">Payment history</h2>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Invoice</th><th>Type</th><th>Method</th><th>Amount</th></tr></thead><tbody>
+{% for y in pays %}<tr><td>{{ y.created_at|dt }}</td><td>{{ y.number }}</td><td>{{ 'Payment' if y.kind == 'payment' else 'Refund' }}</td><td>{{ y.method }}</td><td>{{ money(y.amount) }}</td></tr>{% else %}<tr><td colspan="5" class="empty">No payments yet.</td></tr>{% endfor %}</tbody></table></div>
+<p class="sub" style="margin-top:12px">To pay an invoice, please visit the hospital cashier.</p>
+{% endblock %}

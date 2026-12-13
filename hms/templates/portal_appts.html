@@ -1,0 +1,6 @@
+{% extends 'portal_base.html' %}
+{% block content %}
+<p><a class="btn primary" href="{{ url_for('portal.book_appt') }}">+ Book appointment</a></p>
+<div class="tablewrap"><table><thead><tr><th>Date</th><th>Time</th><th>Doctor</th><th>Department</th><th>Status</th><th></th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ a.date }}</td><td>{{ a.time }}</td><td>{{ a.doctor }}</td><td>{{ a.dept or '—' }}</td><td>{{ badge(a.status) }}</td><td>{% if a.status in ('Pending', 'Confirmed') %}<form method="post" action="{{ url_for('portal.cancel_appt', aid=a.id) }}" class="inline" data-confirm="Cancel this appointment?">{{ csrf() }}<button class="btn sm danger">Cancel</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="6" class="empty">No appointments yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

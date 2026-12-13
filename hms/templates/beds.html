@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid g4" style="margin-bottom:16px">{% for s, n in counts.items() %}<div class="kpi"><span>{{ s }}</span><b>{{ n }}</b></div>{% endfor %}</div>
+{% for bname, floors in tree.items() %}<div class="card"><h3>🏥 {{ bname }}</h3>
+{% for fname, rooms in floors.items() %}<h4 style="margin:10px 0 6px">{{ fname }}</h4>
+{% for (rno, rtype, rate), beds in rooms.items() %}<p class="sub" style="margin:8px 0 4px">Room {{ rno }} · {{ rtype }}{% if rate %} · {{ money(rate) }} {{ setting('currency') }}/day{% endif %}</p>
+<div class="bedgrid">{% for b in beds %}<div class="bedbox {{ b.status }}"><b>Bed {{ b.bed_no }}</b> {{ badge(b.status) }}
+{% if adm.get(b.id) %}<br><small><a href="{{ url_for('adm.view', aid=adm[b.id].id) }}">{{ adm[b.id].name }}</a></small>{% elif w %}
+<form method="post" action="{{ url_for('adm.bed_status', bid=b.id) }}" class="filters" style="margin-top:6px">{{ csrf() }}<select name="status" style="padding:4px">{% for s in statuses if s != 'Occupied' %}<option {{ 'selected' if s == b.status }}>{{ s }}</option>{% endfor %}</select><button class="btn sm">Set</button></form>{% endif %}</div>{% endfor %}</div>{% endfor %}{% endfor %}</div>
+{% else %}<div class="card"><p class="empty">No beds yet. Add a building, floor, room and bed below.</p></div>{% endfor %}
+{% if w %}<div class="grid g2">
+<div class="card"><h3>Add building</h3><form method="post" action="{{ url_for('adm.add', what='building') }}" class="filters">{{ csrf() }}<div class="field"><label>Name</label><input name="name" required></div><button class="btn primary">Add</button></form></div>
+<div class="card"><h3>Add floor</h3><form method="post" action="{{ url_for('adm.add', what='floor') }}" class="filters">{{ csrf() }}<div class="field"><label>Building</label><select name="parent">{% for b in buildings %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select></div><div class="field"><label>Floor name</label><input name="name" required></div><button class="btn primary">Add</button></form></div>
+<div class="card"><h3>Add room</h3><form method="post" action="{{ url_for('adm.add', what='room') }}" class="filters">{{ csrf() }}<div class="field"><label>Floor</label><select name="parent">{% for f in floors %}<option value="{{ f.id }}">{{ f.bname }} / {{ f.name }}</option>{% endfor %}</select></div><div class="field"><label>Room no.</label><input name="name" required></div><div class="field"><label>Type</label><select name="type"><option>General</option><option>Private</option><option>ICU</option><option>Emergency</option></select></div><div class="field"><label>Daily rate</label><input type="number" step="any" min="0" name="rate"></div><button class="btn primary">Add</button></form></div>
+<div class="card"><h3>Add bed</h3><form method="post" action="{{ url_for('adm.add', what='bed') }}" class="filters">{{ csrf() }}<div class="field"><label>Room</label><select name="parent">{% for r in rooms %}<option value="{{ r.id }}">{{ r.bname }} / {{ r.fname }} / {{ r.room_no }}</option>{% endfor %}</select></div><div class="field"><label>Bed no.</label><input name="name" required></div><button class="btn primary">Add</button></form></div>
+</div>{% endif %}
+{% endblock %}

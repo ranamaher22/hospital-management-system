@@ -1,0 +1,6 @@
+{% extends 'portal_base.html' %}
+{% block content %}
+<div class="card"><dl class="info"><dt>Patient ID</dt><dd><b>{{ p.code }}</b></dd><dt>Name</dt><dd>{{ p.name }}</dd><dt>Age / gender</dt><dd>{{ age or '—' }} / {{ p.gender or '—' }}</dd><dt>Date of birth</dt><dd>{{ p.dob or '—' }}</dd><dt>Blood type</dt><dd>{{ p.blood_type or '—' }}</dd>
+<dt>Phone</dt><dd>{{ p.phone }}</dd><dt>Email</dt><dd>{{ p.email or '—' }}</dd><dt>Address</dt><dd>{{ p.address or '—' }}</dd><dt>Emergency contact</dt><dd>{{ p.emergency_name or '—' }} {{ p.emergency_phone or '' }}</dd></dl>
+<p class="sub" style="margin-top:12px">To correct your personal details, please contact reception. <a href="{{ url_for('auth.password') }}">Change password</a></p></div>
+{% endblock %}
