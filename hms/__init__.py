@@ -1,4 +1,4 @@
- @app.route('/notifications/read', methods=['POST'])
+    @app.route('/notifications/read', methods=['POST'])
     def notifications_read():
         if not g.user:
             abort(403)
