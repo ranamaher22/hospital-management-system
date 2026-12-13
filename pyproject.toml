@@ -1,6 +1,12 @@
+
 [project]
 name = "hospital-management-system"
 version = "1.0.0"
+dependencies = [
+    "Flask>=3.0",
+    "waitress>=3.0"
+]
 
 [tool.vercel]
-entrypoint = "run.py"
+entrypoint = "run:app"
+
